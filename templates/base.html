@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Dropout Prediction & Counseling System{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/style.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <!-- Bootstrap CSS Fallback if CDN is slow (using a reliable CSS delivery) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar d-flex flex-column">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-brand">
+                    <i class="fa-solid fa-graduation-cap text-primary me-2"></i>EduRetain <span class="fs-6 text-muted">AI</span>
+                </a>
+            </div>
+            
+            <ul class="sidebar-menu flex-grow-1">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <li class="sidebar-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link">
+                                <i class="fa-solid fa-chart-pie"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint in ['admin.list_students', 'counselor.student_details'] and not request.args.get('high_risk') %}active{% endif %}">
+                            <a href="{{ url_for('admin.list_students') }}" class="sidebar-link">
+                                <i class="fa-solid fa-users"></i>Manage Students
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'admin.high_risk_queue' %}active{% endif %}">
+                            <a href="{{ url_for('admin.high_risk_queue') }}" class="sidebar-link">
+                                <i class="fa-solid fa-triangle-exclamation text-danger"></i>High-Risk Queue
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'prediction.run_prediction' %}active{% endif %}">
+                            <a href="{{ url_for('prediction.run_prediction') }}" class="sidebar-link">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>Run Prediction
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'admin.manage_counselors' %}active{% endif %}">
+                            <a href="{{ url_for('admin.manage_counselors') }}" class="sidebar-link">
+                                <i class="fa-solid fa-user-tie"></i>Manage Counselors
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'counselor.list_sessions' %}active{% endif %}">
+                            <a href="{{ url_for('counselor.list_sessions') }}" class="sidebar-link">
+                                <i class="fa-solid fa-clipboard-question"></i>Counseling Logs
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'admin.reports' %}active{% endif %}">
+                            <a href="{{ url_for('admin.reports') }}" class="sidebar-link">
+                                <i class="fa-solid fa-file-export"></i>Export Reports
+                            </a>
+                        </li>
+                    {% elif current_user.role == 'counselor' %}
+                        <li class="sidebar-item {% if request.endpoint == 'counselor.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('counselor.dashboard') }}" class="sidebar-link">
+                                <i class="fa-solid fa-house"></i>Counselor Home
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'admin.list_students' %}active{% endif %}">
+                            <a href="{{ url_for('admin.list_students') }}" class="sidebar-link">
+                                <i class="fa-solid fa-users"></i>Assigned Students
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'admin.high_risk_queue' %}active{% endif %}">
+                            <a href="{{ url_for('admin.high_risk_queue') }}" class="sidebar-link">
+                                <i class="fa-solid fa-triangle-exclamation text-danger"></i>High-Risk Queue
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'prediction.run_prediction' %}active{% endif %}">
+                            <a href="{{ url_for('prediction.run_prediction') }}" class="sidebar-link">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>Run Prediction
+                            </a>
+                        </li>
+                        <li class="sidebar-item {% if request.endpoint == 'counselor.list_sessions' %}active{% endif %}">
+                            <a href="{{ url_for('counselor.list_sessions') }}" class="sidebar-link">
+                                <i class="fa-solid fa-notes-medical"></i>Counseling Logs
+                            </a>
+                        </li>
+                    {% elif current_user.role == 'student' %}
+                        <li class="sidebar-item {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('student.dashboard') }}" class="sidebar-link">
+                                <i class="fa-solid fa-chart-line"></i>My Risk Assessment
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    <div class="border-top border-secondary my-3 opacity-25"></div>
+                    
+                    <li class="sidebar-item {% if request.endpoint == 'student.profile' %}active{% endif %}">
+                        <a href="{{ url_for('student.profile') }}" class="sidebar-link">
+                            <i class="fa-solid fa-user-gear"></i>My Profile
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="{{ url_for('auth.logout') }}" class="sidebar-link text-warning">
+                            <i class="fa-solid fa-right-from-bracket"></i>Sign Out
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="sidebar-item active">
+                        <a href="{{ url_for('auth.login') }}" class="sidebar-link">
+                            <i class="fa-solid fa-right-to-bracket"></i>Sign In
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+            
+            {% if current_user.is_authenticated %}
+                <div class="sidebar-footer">
+                    <small class="text-muted d-block">Signed in as:</small>
+                    <span class="d-block text-white text-truncate" title="{{ current_user.email }}">
+                        <i class="fa-regular fa-circle-user me-1 text-primary"></i>{{ current_user.name }}
+                    </span>
+                    <span class="badge bg-secondary mt-1 text-uppercase" style="font-size: 0.7rem;">
+                        {{ current_user.role }}
+                    </span>
+                </div>
+            {% endif %}
+        </aside>
+        
+        <!-- Main Panel -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="content-header shadow-sm">
+                <div>
+                    <h5 class="m-0 font-weight-700">{% block page_title %}Predictive Retention Suite{% endblock %}</h5>
+                </div>
+                <div class="no-print">
+                    <span class="text-muted me-2" style="font-size: 0.85rem;">
+                        <i class="fa-regular fa-clock me-1"></i>Academic Term: Fall 2026
+                    </span>
+                </div>
+            </header>
+            
+            <!-- Page body -->
+            <div class="content-body fade-in-up">
+                <!-- Alerts / Flashes -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0 rounded-3 mb-4" role="alert">
+                                {% if category == 'danger' %}
+                                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fa-solid fa-circle-check me-2"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-info me-2"></i>
+                                {% endif %}
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    
+    <!-- Bootstrap JS + Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js" integrity="sha384-fbbOQedDUMZZ5KreZpsbe1LCZPVmfTnH7ois6mU1QK+m14rQ1l2bGBq41eYeM/fS" crossorigin="anonymous"></script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

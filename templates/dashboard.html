@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AI Dropout Prediction & Counseling System{% endblock %}
+{% block page_title %}Retention Insights & Prediction Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Stat Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Total Students -->
+        <div class="col-12 col-sm-6 col-xl-2.4 col-lg-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Total Students</span>
+                        <h3 class="fw-bold m-0" id="total-students-count">0</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-primary text-white">
+                        <i class="fa-solid fa-users-viewfinder"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- High Risk Students -->
+        <div class="col-12 col-sm-6 col-xl-2.4 col-lg-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">High Risk</span>
+                        <h3 class="fw-bold text-danger m-0" id="high-risk-count">0</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-danger-subtle text-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Medium Risk Students -->
+        <div class="col-12 col-sm-6 col-xl-2.4 col-lg-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Medium Risk</span>
+                        <h3 class="fw-bold text-warning m-0" id="med-risk-count">0</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-warning-subtle text-warning">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Low Risk Students -->
+        <div class="col-12 col-sm-6 col-xl-2.4 col-lg-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Low Risk</span>
+                        <h3 class="fw-bold text-success m-0" id="low-risk-count">0</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-success-subtle text-success">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Requiring Counseling -->
+        <div class="col-12 col-sm-6 col-xl-2.4 col-lg-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Pending Counseling</span>
+                        <h3 class="fw-bold text-info m-0" id="counseling-count">0</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-info-subtle text-info">
+                        <i class="fa-solid fa-handshake-angle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section 1 -->
+    <div class="row g-4 mb-4">
+        <!-- Risk Distribution Doughnut -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie text-secondary me-2"></i>Risk Distribution</h6>
+                <div class="d-flex align-items-center justify-content-center" style="position: relative; height: 260px;">
+                    <canvas id="riskDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Department wise Risk Bar -->
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-column text-secondary me-2"></i>Department-wise Risk Profile</h6>
+                <div style="height: 260px;">
+                    <canvas id="deptRiskChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section 2 -->
+    <div class="row g-4 mb-4">
+        <!-- Attendance vs Risk -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-circle-dot text-secondary me-2"></i>Attendance vs Dropout Probability</h6>
+                <div style="height: 260px;">
+                    <canvas id="attendanceRiskChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CGPA vs Risk -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-graduation-cap text-secondary me-2"></i>CGPA vs Dropout Probability</h6>
+                <div style="height: 260px;">
+                    <canvas id="cgpaRiskChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Line Chart & Table Section -->
+    <div class="row g-4">
+        <!-- Monthly activities -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-line text-secondary me-2"></i>Monthly System Activity</h6>
+                <div style="height: 260px;">
+                    <canvas id="activityTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Predictions Table -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold text-dark m-0"><i class="fa-solid fa-clock-rotate-left text-secondary me-2"></i>Recent Predictions Run</h6>
+                    <a href="{{ url_for('admin.list_students') }}" class="small text-decoration-none">View Students</a>
+                </div>
+                
+                <div class="table-responsive border-0 p-0">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Risk Probability</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-predictions-tbody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Loading predictions data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Custom dashboard JS -->
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    // Fetch dashboard statistics specifically to populate the recent predictions list in the DOM
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/api/dashboard-stats')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('recent-predictions-tbody');
+                tbody.innerHTML = '';
+                
+                if (data.recent_predictions.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No predictions run yet.</td></tr>';
+                    return;
+                }
+                
+                data.recent_predictions.forEach(item => {
+                    let badgeClass = 'bg-secondary';
+                    if (item.risk_level === 'Low') badgeClass = 'bg-success';
+                    else if (item.risk_level === 'Medium') badgeClass = 'bg-warning text-dark';
+                    else if (item.risk_level === 'High') badgeClass = 'bg-danger';
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><span class="fw-semibold text-primary">${item.student_id}</span></td>
+                            <td>${item.name}</td>
+                            <td>${(item.probability * 100).toFixed(1)}%</td>
+                            <td><span class="badge ${badgeClass}">${item.risk_level}</span></td>
+                        </tr>
+                    `;
+                });
+            });
+    });
+</script>
+{% endblock %}

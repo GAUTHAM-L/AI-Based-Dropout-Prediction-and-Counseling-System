@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found - EduRetain AI{% endblock %}
+{% block page_title %}Resource Error (404/403){% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 d-flex align-items-center justify-content-center" style="min-height: 60vh;">
+    <div class="text-center p-4" style="max-width: 480px;">
+        <div class="text-danger mb-4">
+            <i class="fa-solid fa-circle-exclamation fa-4x"></i>
+        </div>
+        <h3 class="fw-bold text-dark mb-2">Error Encountered</h3>
+        <p class="text-secondary mb-4">
+            {{ error_msg if error_msg else "The resource you are looking for might have been removed, had its name changed, or is temporarily unavailable." }}
+        </p>
+        
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary rounded-3 px-4 py-2">
+            <i class="fa-solid fa-house me-2"></i>Return Home
+        </a>
+    </div>
+</div>
+{% endblock %}

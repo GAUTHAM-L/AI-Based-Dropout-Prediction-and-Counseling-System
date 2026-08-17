@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Risk Assessment Result - EduRetain AI{% endblock %}
+{% block page_title %}ML Risk Assessment Outcome{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-4 mb-4">
+        <!-- Prominent Risk Score Card -->
+        <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white h-100 d-flex flex-column justify-content-center">
+                <div class="mb-3">
+                    <span class="text-secondary small fw-medium uppercase d-block">Student Assessed</span>
+                    <h5 class="fw-bold text-dark m-0">{{ student_name }}</h5>
+                    {% if student_id %}
+                        <span class="badge bg-light text-primary border mt-1">{{ student_id }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="my-4 py-4 rounded-4 {{ get_risk_badge_class(risk_level) }}-bg" style="background-color: var(--risk-{% if risk_level == 'High' %}high{% elif risk_level == 'Medium' %}med{% else %}low{% endif %}-bg);">
+                    <span class="badge badge-risk fs-5 px-4 py-2 {{ get_risk_badge_class(risk_level) }} mb-3">
+                        {{ risk_level }} RISK
+                    </span>
+                    <h1 class="fw-extrabold text-dark m-0 display-3">{{ risk_probability }}%</h1>
+                    <p class="text-secondary small mb-0 mt-2">Calculated Dropout Probability</p>
+                </div>
+                
+                <div class="d-flex justify-content-center gap-1.5 small text-muted mt-2">
+                    <span><span class="badge bg-success">&nbsp;</span> Low: 0-39%</span>
+                    <span><span class="badge bg-warning text-dark">&nbsp;</span> Medium: 40-69%</span>
+                    <span><span class="badge bg-danger">&nbsp;</span> High: 70-100%</span>
+                </div>
+                
+                {% if db_student %}
+                    <div class="mt-4 pt-3 border-top d-grid gap-2">
+                        <a href="{{ url_for('counselor.student_details', id=db_student.id) }}" class="btn btn-outline-primary rounded-3">
+                            <i class="fa-regular fa-folder-open me-2"></i>View Student Case File
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Explainable AI (Major Risk Drivers) -->
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-dark m-0"><i class="fa-solid fa-brain text-primary me-2"></i>Explainable AI: Key Risk Drivers</h6>
+                    <span class="badge bg-light text-secondary border">Feature Impact Analysis</span>
+                </div>
+                <p class="text-secondary small mb-3">
+                    These are the top factors contributing to this student's risk rating based on Random Forest feature attribution weights.
+                </p>
+                
+                <div class="d-flex flex-column gap-2.5">
+                    {% for explanation in explanations %}
+                        {% if explanation.impact in ['High', 'Medium', 'Low', 'Mitigating'] %}
+                            <div class="p-3 border rounded-3 factor-card impact-{{ explanation.impact }} d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span class="fw-bold text-dark d-block text-sm">{{ explanation.label }}</span>
+                                    <small class="text-secondary">Current Value: <span class="fw-semibold">{{ explanation.value }}</span></small>
+                                </div>
+                                <div>
+                                    <span class="badge {% if explanation.impact == 'High' %}bg-danger{% elif explanation.impact == 'Medium' %}bg-warning text-dark{% elif explanation.impact == 'Low' %}bg-info{% else %}bg-success{% endif %}">
+                                        {{ explanation.impact }} {% if explanation.impact == 'Mitigating' %}Factor{% else %}Impact{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-3 p-2.5 bg-light rounded-3 text-center border-dashed">
+                    <small class="text-muted"><i class="fa-solid fa-triangle-exclamation me-1 text-warning"></i><strong>Ethical Disclaimer:</strong> Model explanations are statistical indicators of correlations. They do not constitute diagnostic certainty or definitive causality. Action plans should be reviewed by professional counselors.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Counseling & Interventions Recommendations -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-clipboard-list text-success me-2"></i>AI Counseling Recommendation Plan</h6>
+        <p class="text-secondary small mb-4">
+            Based on the student's risk profile, the system has constructed a targeted intervention blueprint:
+        </p>
+        
+        <div class="row g-3">
+            {% for rec in recommendations %}
+                <div class="col-12 col-md-6">
+                    <div class="p-3.5 border rounded-3 bg-light h-100">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="bg-success-subtle text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark m-0" style="font-size: 0.95rem;">Intervention: {{ rec.risk_factor }}</h6>
+                        </div>
+                        <p class="mb-0 text-secondary small fw-medium">{{ rec.text }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Buttons row -->
+    <div class="d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('prediction.run_prediction', student_id=student_id) if student_id else url_for('prediction.run_prediction') }}" class="btn btn-light border rounded-3 px-4">
+            <i class="fa-solid fa-rotate-left me-2"></i>Adjust Parameters
+        </a>
+        <div class="d-inline-flex gap-2">
+            <button onclick="window.print()" class="btn btn-light border rounded-3 px-4">
+                <i class="fa-solid fa-print me-2"></i>Print Report
+            </button>
+            {% if db_student %}
+                <a href="{{ url_for('counselor.student_details', id=db_student.id) }}#counseling" class="btn btn-primary rounded-3 px-4">
+                    <i class="fa-solid fa-notes-medical me-2"></i>Log Counseling Note
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

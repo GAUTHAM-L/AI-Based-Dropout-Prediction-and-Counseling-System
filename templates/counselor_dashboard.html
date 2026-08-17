@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Counselor Dashboard - EduRetain AI{% endblock %}
+{% block page_title %}Counseling Decision Support System{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Counselor Statistics Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Assigned Students</span>
+                        <h3 class="fw-bold m-0 text-primary">{{ total_assigned }}</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-primary text-white">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">High Risk Students</span>
+                        <h3 class="fw-bold m-0 text-danger">{{ high_risk_count }}</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-danger-subtle text-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Medium Risk Students</span>
+                        <h3 class="fw-bold m-0 text-warning">{{ med_risk_count }}</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-warning-subtle text-warning">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <div class="card-stats p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small fw-medium d-block mb-1">Low/Not Assessed</span>
+                        <h3 class="fw-bold m-0 text-success">{{ low_risk_count + unassessed_count }}</h3>
+                    </div>
+                    <div class="stats-icon-wrapper bg-success-subtle text-success">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Sessions Section -->
+    <div class="row g-4 mb-4">
+        <!-- Upcoming Sessions -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-regular fa-calendar-check text-primary me-2"></i>Scheduled Appointments</h6>
+                <div class="table-responsive border-0 p-0">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Date & Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if upcoming_sessions %}
+                                {% for session in upcoming_sessions %}
+                                    <tr>
+                                        <td>
+                                            <span class="fw-semibold text-dark d-block">{{ session.student.name }}</span>
+                                            <small class="text-muted">{{ session.student.student_id }}</small>
+                                        </td>
+                                        <td>{{ format_datetime(session.session_date, '%b %d, %Y - %I:%M %p') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('counselor.student_details', id=session.student.id) }}" class="btn btn-sm btn-primary rounded-pill px-3">
+                                                Log Note
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">No scheduled counseling appointments.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Follow-ups -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-clipboard-list text-warning me-2"></i>Pending Follow-Ups</h6>
+                <div class="table-responsive border-0 p-0">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Last Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if pending_followups %}
+                                {% for session in pending_followups %}
+                                    <tr>
+                                        <td>
+                                            <span class="fw-semibold text-dark d-block">{{ session.student.name }}</span>
+                                            <small class="text-muted">{{ session.student.student_id }}</small>
+                                        </td>
+                                        <td>{{ format_datetime(session.session_date, '%b %d, %Y') }}</td>
+                                        <td>
+                                            <a href="{{ url_for('counselor.student_details', id=session.student.id) }}" class="btn btn-sm btn-light border px-3">
+                                                Review Case
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">No pending follow-ups. Good job!</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Students List -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-graduation-cap text-secondary me-2"></i>My Students & Risk Assessments</h6>
+        <div class="table-responsive border-0 p-0">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>CGPA</th>
+                        <th>Attendance %</th>
+                        <th>Assessed Risk</th>
+                        <th>Probability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if students %}
+                        {% for s in students %}
+                            {% set risk_data = student_risks.get(s.id) %}
+                            <tr>
+                                <td><span class="fw-semibold text-primary">{{ s.student_id }}</span></td>
+                                <td>{{ s.name }}</td>
+                                <td>{{ s.department }}</td>
+                                <td>{{ s.current_cgpa }}</td>
+                                <td>{{ s.attendance_pct }}%</td>
+                                <td>
+                                    <span class="badge badge-risk {{ get_risk_badge_class(risk_data.level) }}">
+                                        {{ risk_data.level }}
+                                    </span>
+                                </td>
+                                <td>{{ risk_data.probability }}</td>
+                                <td>
+                                    <div class="d-inline-flex gap-1.5">
+                                        <a href="{{ url_for('counselor.student_details', id=s.id) }}" class="btn btn-sm btn-light border" title="View details and history">
+                                            <i class="fa-regular fa-folder-open text-secondary"></i> Details
+                                        </a>
+                                        <a href="{{ url_for('prediction.run_prediction', student_id=s.student_id) }}" class="btn btn-sm btn-primary" title="Re-predict Risk">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Predict
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">No students currently assigned to you.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}High-Risk Students Queue - EduRetain AI{% endblock %}
+{% block page_title %}High-Risk Priority Worklist{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Priority At-Risk Student Registry</h5>
+            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1.5 fw-semibold" id="queue-count">0 Students</span>
+        </div>
+        
+        <p class="text-secondary small mb-4">
+            This workspace lists students currently flagged with a **High Dropout Risk** based on their latest machine learning assessment. Work through this list to coordinate urgent counseling sessions and record mentoring plans.
+        </p>
+
+        <!-- Javascript Dynamic Filters -->
+        <div class="row g-2.5 mb-4 border-bottom pb-4">
+            <div class="col-12 col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                    <input type="text" class="form-control bg-light border-start-0" id="search-input" placeholder="Search by name or ID...">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select bg-light" id="dept-filter">
+                    <option value="">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Civil">Civil</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select bg-light" id="cgpa-filter">
+                    <option value="">All GPAs</option>
+                    <option value="6.0">CGPA < 6.0</option>
+                    <option value="7.0">CGPA < 7.0</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="button" class="btn btn-light border w-100" id="reset-filters-btn">Reset</button>
+            </div>
+        </div>
+
+        <!-- High Risk Students Table -->
+        <div class="table-responsive border-0 p-0">
+            <table class="table table-hover align-middle" id="high-risk-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Department</th>
+                        <th>CGPA</th>
+                        <th>Attendance %</th>
+                        <th>Risk Probability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="high-risk-tbody">
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Loading queue...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let allStudents = [];
+        
+        const tbody = document.getElementById('high-risk-tbody');
+        const countSpan = document.getElementById('queue-count');
+        
+        // Fetch students from API
+        function loadQueue() {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Loading High-Risk registry...</td></tr>';
+            
+            fetch('/api/high-risk-students')
+                .then(res => res.json())
+                .then(data => {
+                    allStudents = data;
+                    applyFilters();
+                })
+                .catch(err => {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Failed to load queue stats.</td></tr>';
+                    console.error('Error fetching queue:', err);
+                });
+        }
+        
+        function applyFilters() {
+            const searchQuery = document.getElementById('search-input').value.toLowerCase();
+            const selectedDept = document.getElementById('dept-filter').value;
+            const maxCgpaVal = document.getElementById('cgpa-filter').value;
+            
+            const filtered = allStudents.filter(s => {
+                const matchesSearch = s.name.toLowerCase().includes(searchQuery) || s.student_id.toLowerCase().includes(searchQuery);
+                const matchesDept = selectedDept === "" || s.department === selectedDept;
+                
+                let matchesCgpa = true;
+                if (maxCgpaVal !== "") {
+                    matchesCgpa = s.cgpa < parseFloat(maxCgpaVal);
+                }
+                
+                return matchesSearch && matchesDept && matchesCgpa;
+            });
+            
+            renderTable(filtered);
+        }
+        
+        function renderTable(data) {
+            tbody.innerHTML = '';
+            countSpan.textContent = `${data.length} Student${data.length === 1 ? '' : 's'}`;
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No high-risk students found matching the filter criteria.</td></tr>';
+                return;
+            }
+            
+            data.forEach(s => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span class="fw-bold text-primary">${s.student_id}</span></td>
+                        <td class="fw-semibold text-dark">${s.name}</td>
+                        <td>${s.department}</td>
+                        <td><span class="fw-semibold text-danger">${s.cgpa.toFixed(2)}</span></td>
+                        <td><span class="fw-semibold text-danger">${s.attendance.toFixed(1)}%</span></td>
+                        <td>
+                            <span class="badge bg-danger">${s.probability}</span>
+                        </td>
+                        <td>
+                            <div class="d-inline-flex gap-1">
+                                <a href="/student/${s.db_id}" class="btn btn-sm btn-light border px-2.5">
+                                    <i class="fa-regular fa-folder-open text-primary me-1"></i>Details
+                                </a>
+                                <a href="/prediction?student_id=${s.student_id}" class="btn btn-sm btn-light border px-2.5" title="Re-predict">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-success me-1"></i>Predict
+                                </a>
+                                <a href="/student/${s.db_id}#counseling" class="btn btn-sm btn-primary px-2.5">
+                                    <i class="fa-solid fa-user-doctor me-1"></i>Counsel
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        // Event Listeners for Filters
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+        document.getElementById('dept-filter').addEventListener('change', applyFilters);
+        document.getElementById('cgpa-filter').addEventListener('change', applyFilters);
+        
+        document.getElementById('reset-filters-btn').addEventListener('click', function() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('dept-filter').value = '';
+            document.getElementById('cgpa-filter').value = '';
+            applyFilters();
+        });
+        
+        // Initial load
+        loadQueue();
+    });
+</script>
+{% endblock %}

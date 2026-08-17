@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}My Student Dashboard - EduRetain AI{% endblock %}
+{% block page_title %}My Retention & Counseling Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-4 mb-4">
+        <!-- Profile summary card -->
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex align-items-start gap-4">
+                    <div class="bg-primary-subtle text-primary rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; font-size: 2rem;">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1">Welcome back, {{ student.name }}!</h4>
+                        <p class="text-secondary small mb-3">Student ID: <span class="fw-bold text-primary">{{ student.student_id }}</span> | Department: {{ student.department }}</p>
+                        
+                        <div class="row g-3 pt-2 border-top">
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">Year / Semester</span>
+                                <span class="fw-semibold">Year {{ student.year }}, Sem {{ student.semester }}</span>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">Current CGPA</span>
+                                <span class="fw-semibold text-primary"><i class="fa-solid fa-star text-warning me-1"></i>{{ student.current_cgpa }}</span>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">Attendance %</span>
+                                <span class="fw-semibold {% if student.attendance_pct < 75.0 %}text-danger{% else %}text-success{% endif %}">{{ student.attendance_pct }}%</span>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <span class="text-muted small d-block">Assigned Counselor</span>
+                                <span class="fw-semibold text-truncate d-inline-block max-width-100">{{ student.counselor.name if student.counselor else 'Not Assigned' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Risk assessment summary card -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-gauge-high text-secondary me-2"></i>My Risk Level</h6>
+                
+                {% if latest_pred %}
+                    <div class="text-center py-2">
+                        <span class="badge badge-risk fs-5 px-4 py-2 {{ get_risk_badge_class(latest_pred.risk_level) }} mb-2">
+                            {{ latest_pred.risk_level }} RISK
+                        </span>
+                        <p class="text-secondary mb-0">Assessed Probability: <span class="fw-bold text-dark">{{ (latest_pred.risk_probability * 100)|round(1) }}%</span></p>
+                        <small class="text-muted text-center d-block mt-2">Prediction run on: {{ format_datetime(latest_pred.prediction_date, '%b %d, %Y') }}</small>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-user-clock fa-2x mb-2 text-secondary"></i>
+                        <p class="mb-0">No risk assessment has been performed yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations and Risk factors -->
+    <div class="row g-4 mb-4">
+        <!-- Personalized Recommendations -->
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-clipboard-check text-success me-2"></i>My Recommended Interventions</h6>
+                
+                {% if recommendations %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for rec in recommendations %}
+                            <div class="p-3 border rounded-3 bg-light factor-card">
+                                <span class="badge bg-secondary mb-2">{{ rec.risk_factor }}</span>
+                                <p class="mb-0 text-dark small fw-medium">{{ rec.text }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-heart-circle-check fa-3x mb-3 text-success"></i>
+                        <p class="mb-0">Great job! No warning triggers found. Continue maintaining your excellent academic pace.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Risk Explanations if High/Medium -->
+        <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Assessed Risk Drivers</h6>
+                
+                {% if latest_pred and latest_pred.risk_factors %}
+                    <div class="d-flex flex-column gap-2.5">
+                        {% for factor in latest_pred.risk_factors %}
+                            {% if factor.impact in ['High', 'Medium', 'Low'] %}
+                                <div class="d-flex align-items-center justify-content-between p-2.5 border rounded-3 bg-light">
+                                    <div>
+                                        <span class="small fw-semibold d-block">{{ factor.label }}</span>
+                                        <small class="text-muted">Current Value: {{ factor.value }}</small>
+                                    </div>
+                                    <span class="badge {% if factor.impact == 'High' %}bg-danger{% elif factor.impact == 'Medium' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                        {{ factor.impact }} Impact
+                                    </span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="mt-3 p-2 bg-light-subtle border border-dashed rounded text-center">
+                        <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Risk factors represent indicators, not definitive outcomes.</small>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-shield-halved fa-3x mb-3 text-success"></i>
+                        <p class="mb-0">No risk factors identified. Keep up the good work!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Counseling appointment history -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-notes-medical text-primary me-2"></i>My Counseling Sessions & Appointments</h6>
+        
+        <div class="row g-4">
+            <!-- Scheduled appointments -->
+            <div class="col-12 col-md-5 border-end">
+                <h6 class="fw-semibold text-secondary mb-3 small uppercase">Upcoming Appointments</h6>
+                {% if upcoming_sessions %}
+                    <div class="d-flex flex-column gap-2">
+                        {% for s in upcoming_sessions %}
+                            <div class="p-3 border rounded-3 bg-primary-subtle border-primary-subtle text-primary d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span class="fw-bold d-block text-dark">{{ format_datetime(s.session_date, '%b %d, %Y') }}</span>
+                                    <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>{{ format_datetime(s.session_date, '%I:%M %p') }}</small>
+                                </div>
+                                <span class="badge bg-primary">Scheduled</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small text-center py-4">No upcoming appointments scheduled.</p>
+                {% endif %}
+            </div>
+
+            <!-- Completed session logs -->
+            <div class="col-12 col-md-7">
+                <h6 class="fw-semibold text-secondary mb-3 small uppercase">Past Session Discussion Notes</h6>
+                {% if completed_sessions %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for s in completed_sessions %}
+                            <div class="p-3 border rounded-3 bg-light">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="fw-bold text-dark">{{ format_datetime(s.session_date, '%B %d, %Y') }}</span>
+                                    <span class="badge bg-success">Completed</span>
+                                </div>
+                                <p class="small text-secondary mb-2"><strong>Discussion:</strong> {{ s.discussion_points }}</p>
+                                <p class="small text-secondary mb-0"><strong>Intervention Plan:</strong> {{ s.intervention_plan }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small text-center py-4">No past session details recorded.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

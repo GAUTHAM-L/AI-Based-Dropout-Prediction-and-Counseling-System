@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - EduRetain AI{% endblock %}
+{% block page_title %}Account Settings & Security{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-4">
+        <!-- Profile details view -->
+        <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="text-center pb-3 border-bottom mb-3">
+                    <div class="bg-light text-secondary rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-2" style="width: 80px; height: 80px;">
+                        <i class="fa-regular fa-circle-user fa-4x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-1">{{ current_user.name }}</h5>
+                    <span class="badge bg-secondary text-uppercase">{{ current_user.role }}</span>
+                </div>
+                
+                <h6 class="fw-bold text-secondary small uppercase mb-3">Account Information</h6>
+                <div class="d-flex flex-column gap-2.5 small mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Registered Email</span>
+                        <span class="fw-semibold"><code>{{ current_user.email }}</code></span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Account Type</span>
+                        <span class="fw-semibold text-capitalize">{{ current_user.role }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Member Since</span>
+                        <span class="fw-semibold">{{ format_datetime(current_user.created_at, '%b %d, %Y') }}</span>
+                    </div>
+                </div>
+                
+                {% if student %}
+                    <h6 class="fw-bold text-secondary small uppercase mb-3 border-top pt-3">Linked Academic Profile</h6>
+                    <div class="d-flex flex-column gap-2.5 small">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Student ID</span>
+                            <span class="fw-semibold">{{ student.student_id }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Department</span>
+                            <span class="fw-semibold">{{ student.department }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Year / Semester</span>
+                            <span class="fw-semibold">Year {{ student.year }}, Sem {{ student.semester }}</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Change password panel -->
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-key text-secondary me-2"></i>Change Password</h5>
+                
+                <form action="{{ url_for('student.profile') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Current Password*</label>
+                        <input type="password" class="form-control" name="current_password" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">New Password*</label>
+                        <input type="password" class="form-control" name="new_password" required minlength="6">
+                        <div class="form-text small">Minimum length: 6 characters. Use a secure combination of numbers and letters.</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-secondary">Confirm New Password*</label>
+                        <input type="password" class="form-control" name="confirm_password" required minlength="6">
+                    </div>
+                    
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">
+                            Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

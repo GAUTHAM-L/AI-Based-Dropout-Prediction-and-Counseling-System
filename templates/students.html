@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Students - EduRetain AI{% block page_title %}Student Directory & Directory Management{% endblock %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <!-- Search and Filters row -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-users text-secondary me-2"></i>Students List</h5>
+            {% if current_user.role == 'admin' %}
+                <button type="button" class="btn btn-primary rounded-3" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                    <i class="fa-solid fa-plus me-1"></i>Add New Student
+                </button>
+            {% endif %}
+        </div>
+
+        <form method="GET" action="{{ url_for('admin.list_students') }}" class="row g-2.5 mb-4 border-bottom pb-4">
+            <div class="col-12 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                    <input type="text" class="form-control bg-light border-start-0" name="search" placeholder="Search by name or Student ID..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <select class="form-select bg-light" name="department">
+                    <option value="">All Departments</option>
+                    {% for d in ['Computer Science', 'Information Technology', 'Electronics', 'Mechanical', 'Civil'] %}
+                        <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select bg-light" name="year">
+                    <option value="">All Years</option>
+                    {% for y in [1, 2, 3, 4] %}
+                        <option value="{{ y }}" {% if selected_year|string == y|string %}selected{% endif %}>Year {{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-light border w-100 fw-medium">Apply</button>
+                <a href="{{ url_for('admin.list_students') }}" class="btn btn-light border" title="Reset Filters"><i class="fa-solid fa-rotate-right"></i></a>
+            </div>
+        </form>
+
+        <!-- Students Table -->
+        <div class="table-responsive border-0 p-0">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Dept / Sem</th>
+                        <th>CGPA</th>
+                        <th>Attendance %</th>
+                        <th>Assigned Counselor</th>
+                        <th>Risk Level</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if students %}
+                        {% for student in students %}
+                            {% set risk_data = student_risks.get(student.id) %}
+                            <tr>
+                                <td><span class="fw-bold text-primary">{{ student.student_id }}</span></td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ student.name }}</div>
+                                    <small class="text-secondary">Age: {{ student.age }} | {{ student.gender }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ student.department }}</div>
+                                    <small class="text-secondary">Year {{ student.year }}, Sem {{ student.semester }}</small>
+                                </td>
+                                <td><span class="fw-semibold">{{ student.current_cgpa }}</span></td>
+                                <td>
+                                    <span class="fw-semibold {% if student.attendance_pct < 75.0 %}text-danger{% else %}text-dark{% endif %}">
+                                        {{ student.attendance_pct }}%
+                                    </span>
+                                </td>
+                                <td class="small">
+                                    {{ student.counselor.name if student.counselor else 'Unassigned' }}
+                                </td>
+                                <td>
+                                    <span class="badge badge-risk {{ get_risk_badge_class(risk_data.level) }}">
+                                        {{ risk_data.level }}
+                                    </span>
+                                    <small class="d-block text-muted text-center" style="font-size: 0.75rem;">{{ risk_data.probability }}</small>
+                                </td>
+                                <td>
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ url_for('counselor.student_details', id=student.id) }}" class="btn btn-sm btn-light border" title="View Profile Details">
+                                            <i class="fa-regular fa-folder-open text-primary"></i> Details
+                                        </a>
+                                        <a href="{{ url_for('prediction.run_prediction', student_id=student.student_id) }}" class="btn btn-sm btn-light border" title="Run Risk Prediction">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-success"></i> Predict
+                                        </a>
+                                        {% if current_user.role == 'admin' %}
+                                            <button type="button" class="btn btn-sm btn-light border edit-student-btn" 
+                                                    data-bs-toggle="modal" data-bs-target="#editStudentModal"
+                                                    data-student='{{ student.to_dict()|tojson }}'
+                                                    data-dbid="{{ student.id }}"
+                                                    data-counselorid="{{ student.counselor_id or '' }}">
+                                                <i class="fa-regular fa-pen-to-square text-warning"></i>
+                                            </button>
+                                            <form action="{{ url_for('admin.delete_student', id=student.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this student and their user account?');">
+                                                <button type="submit" class="btn btn-sm btn-light border">
+                                                    <i class="fa-regular fa-trash-can text-danger"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-users-slash fa-2x mb-2 text-secondary d-block"></i>
+                                No student records found. Add students to get started.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if current_user.role == 'admin' %}
+    <!-- Add Student Modal -->
+    {% include 'modals/add_student_modal.html' %}
+    
+    <!-- Edit Student Modal -->
+    {% include 'modals/edit_student_modal.html' %}
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if current_user.role == 'admin' %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const editButtons = document.querySelectorAll('.edit-student-btn');
+        editButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const s = JSON.parse(this.getAttribute('data-student'));
+                const dbId = this.getAttribute('data-dbid');
+                const counselorId = this.getAttribute('data-counselorid');
+                
+                // Set the action URI of the edit form
+                const editForm = document.getElementById('editStudentForm');
+                editForm.action = `/admin/students/edit/${dbId}`;
+                
+                // Populate the fields in Edit Modal
+                document.getElementById('edit_student_id').value = s.student_id;
+                document.getElementById('edit_name').value = s.name;
+                document.getElementById('edit_age').value = s.age;
+                document.getElementById('edit_gender').value = s.gender;
+                document.getElementById('edit_department').value = s.department;
+                document.getElementById('edit_year').value = s.year;
+                document.getElementById('edit_semester').value = s.semester;
+                document.getElementById('edit_counselor_id').value = counselorId;
+                
+                // Academics
+                document.getElementById('edit_current_cgpa').value = s.current_cgpa;
+                document.getElementById('edit_prev_cgpa').value = s.prev_cgpa;
+                document.getElementById('edit_backlogs').value = s.backlogs;
+                document.getElementById('edit_internal_marks').value = s.internal_marks;
+                document.getElementById('edit_assignment_completion').value = s.assignment_completion;
+                document.getElementById('edit_exam_performance').value = s.exam_performance;
+                
+                // Attendance
+                document.getElementById('edit_attendance_pct').value = s.attendance_pct;
+                document.getElementById('edit_absent_days').value = s.absent_days;
+                document.getElementById('edit_consecutive_absent_days').value = s.consecutive_absent_days;
+                
+                // Financial
+                document.getElementById('edit_scholarship_status').value = s.scholarship_status;
+                document.getElementById('edit_fee_payment_status').value = s.fee_payment_status;
+                document.getElementById('edit_financial_difficulty').value = s.financial_difficulty;
+                
+                // Engagement
+                document.getElementById('edit_lms_login_freq').value = s.lms_login_freq;
+                document.getElementById('edit_assignment_submission_rate').value = s.assignment_submission_rate;
+                document.getElementById('edit_extracurricular_participation').value = s.extracurricular_participation;
+                document.getElementById('edit_class_participation').value = s.class_participation;
+                document.getElementById('edit_library_usage').value = s.library_usage;
+                
+                // Behavioral
+                document.getElementById('edit_prev_warnings').value = s.prev_warnings;
+                document.getElementById('edit_disciplinary_issues').value = s.disciplinary_issues;
+                document.getElementById('edit_counseling_history').value = s.counseling_history;
+                document.getElementById('edit_family_support').value = s.family_support;
+                document.getElementById('edit_academic_difficulty').value = s.academic_difficulty;
+            });
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

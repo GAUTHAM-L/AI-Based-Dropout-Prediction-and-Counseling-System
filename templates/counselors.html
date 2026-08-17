@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Counselors - EduRetain AI{% endblock %}
+{% block page_title %}Academic Counselors Directory{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-4">
+        <!-- Left Panel: Create Counselor Account -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-user-plus text-primary me-2"></i>Register Counselor</h5>
+                <form action="{{ url_for('admin.manage_counselors') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Full Name*</label>
+                        <input type="text" class="form-control" name="name" required placeholder="e.g. Dr. Arthur Pendelton">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Email Address*</label>
+                        <input type="email" class="form-control" name="email" required placeholder="counselor@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Password</label>
+                        <input type="password" class="form-control" name="password" value="Counselor123" placeholder="Default: Counselor123">
+                        <div class="form-text small text-muted">Passwords are hashed using standard scrypt cryptography prior to storage.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-medium shadow-sm">
+                        Create Counselor Account
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Counselor list -->
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-user-tie text-secondary me-2"></i>Active Counselors</h5>
+                
+                <div class="table-responsive border-0 p-0">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Assigned Cases</th>
+                                <th>Account Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if counselors %}
+                                {% for c in counselors %}
+                                    {% set student_count = stats.get(c.id, 0) %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold text-dark">{{ c.name }}</div>
+                                            <span class="badge bg-light text-secondary border uppercase" style="font-size: 0.75rem;">counselor</span>
+                                        </td>
+                                        <td><code>{{ c.email }}</code></td>
+                                        <td>
+                                            <span class="fw-bold text-primary fs-5">{{ student_count }}</span> active student(s)
+                                        </td>
+                                        <td>{{ format_datetime(c.created_at, '%b %d, %Y') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No counselor accounts registered yet.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

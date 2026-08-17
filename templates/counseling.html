@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Counseling Logs - EduRetain AI{% endblock %}
+{% block page_title %}Student Counseling Cases Log{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-clipboard-list text-secondary me-2"></i>Active Case Logs</h5>
+            {% if current_user.role == 'counselor' %}
+                <span class="badge bg-light text-primary border p-2">Manage logs from individual student details.</span>
+            {% endif %}
+        </div>
+        
+        <!-- Table list of sessions -->
+        <div class="table-responsive border-0 p-0">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Student</th>
+                        <th>Counselor</th>
+                        <th>Discussion Summary</th>
+                        <th>Intervention Action Plan</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if sessions %}
+                        {% for s in sessions %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold d-block text-dark">{{ format_datetime(s.session_date, '%b %d, %Y') }}</span>
+                                    <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>{{ format_datetime(s.session_date, '%I:%M %p') }}</small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ s.student.name }}</div>
+                                    <span class="badge bg-light text-secondary border" style="font-size: 0.75rem;">{{ s.student.student_id }}</span>
+                                </td>
+                                <td>{{ s.counselor.name }}</td>
+                                <td>
+                                    <div class="text-truncate text-secondary small" style="max-width: 200px;" title="{{ s.discussion_points }}">
+                                        {{ s.discussion_points }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-truncate text-secondary small" style="max-width: 200px;" title="{{ s.intervention_plan }}">
+                                        {{ s.intervention_plan or 'N/A' }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge {% if s.status == 'Completed' %}bg-success{% elif s.status == 'Scheduled' %}bg-primary{% elif s.status == 'Follow-up Required' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                        {{ s.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('counselor.student_details', id=s.student.id) }}" class="btn btn-sm btn-light border">
+                                        <i class="fa-regular fa-folder-open text-primary me-1"></i>Case file
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No counseling sessions logged in the system.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

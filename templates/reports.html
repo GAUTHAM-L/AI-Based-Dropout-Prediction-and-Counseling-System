@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - EduRetain AI{% endblock %}
+{% block page_title %}System Exports & Report Engine{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <h5 class="fw-bold text-dark mb-2"><i class="fa-solid fa-file-export text-secondary me-2"></i>Export Academic Reports</h5>
+        <p class="text-secondary small mb-4">
+            Generate and export system data in CSV (Comma-Separated Values) format for external spreadsheet modeling, departmental audits, or school board reports.
+        </p>
+        
+        <div class="row g-4">
+            <!-- Report 1: All Students Risk Profile -->
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card border h-100 rounded-3 p-3.5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="bg-primary-subtle text-primary rounded-3 p-2.5 d-inline-block mb-3">
+                            <i class="fa-solid fa-users fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">All Student Risk Registry</h6>
+                        <p class="text-secondary small mb-4">Export demographic info, academic GPAs, attendance, and latest predicted risk ratings for all registered students.</p>
+                    </div>
+                    <a href="{{ url_for('admin.export_csv', report_type='all_risk') }}" class="btn btn-outline-primary w-100 btn-sm rounded-pill py-2">
+                        <i class="fa-solid fa-download me-1.5"></i>Download CSV
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Report 2: High-Risk Students -->
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card border h-100 rounded-3 p-3.5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="bg-danger-subtle text-danger rounded-3 p-2.5 d-inline-block mb-3">
+                            <i class="fa-solid fa-triangle-exclamation fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold text-danger mb-1">High-Risk Priority List</h6>
+                        <p class="text-secondary small mb-4">Download a focused registry containing only students currently classified as High Risk (probability >= 70%) for immediate outreach.</p>
+                    </div>
+                    <a href="{{ url_for('admin.export_csv', report_type='high_risk') }}" class="btn btn-danger w-100 btn-sm rounded-pill py-2">
+                        <i class="fa-solid fa-download me-1.5"></i>Download CSV
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Report 3: Counseling Sessions -->
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card border h-100 rounded-3 p-3.5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="bg-success-subtle text-success rounded-3 p-2.5 d-inline-block mb-3">
+                            <i class="fa-solid fa-notes-medical fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Counseling Session Logs</h6>
+                        <p class="text-secondary small mb-4">Export complete diagnostic notes, discussion transcripts, intervention action plans, and case statuses logged by counselors.</p>
+                    </div>
+                    <a href="{{ url_for('admin.export_csv', report_type='counseling') }}" class="btn btn-outline-primary w-100 btn-sm rounded-pill py-2">
+                        <i class="fa-solid fa-download me-1.5"></i>Download CSV
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Report 4: Prediction History -->
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card border h-100 rounded-3 p-3.5 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="bg-info-subtle text-info rounded-3 p-2.5 d-inline-block mb-3">
+                            <i class="fa-solid fa-clock-rotate-left fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">ML Prediction Audits</h6>
+                        <p class="text-secondary small mb-4">Download the chronological log of every prediction computed by the machine learning engine, with model versions and confidence scores.</p>
+                    </div>
+                    <a href="{{ url_for('admin.export_csv', report_type='predictions') }}" class="btn btn-outline-primary w-100 btn-sm rounded-pill py-2">
+                        <i class="fa-solid fa-download me-1.5"></i>Download CSV
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
