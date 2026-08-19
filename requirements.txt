@@ -9,3 +9,4 @@ python-dotenv==1.0.1
 matplotlib
 pytest==8.3.2
 werkzeug==3.0.3
+gunicorn
