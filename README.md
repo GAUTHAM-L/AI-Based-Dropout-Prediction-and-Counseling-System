@@ -2,6 +2,12 @@
 
 🔗 **Live Demo:** [https://ai-based-dropout-prediction-and.onrender.com](https://ai-based-dropout-prediction-and.onrender.com)
 
+
+
+https://github.com/user-attachments/assets/f67bf4bc-3eb1-4969-bf08-a875ccdbf8cd
+
+
+
 A complete, production-style academic decision-support platform that uses machine learning to identify students at risk of dropping out and generates rule-based personalized counseling recommendations.
 
 ---
